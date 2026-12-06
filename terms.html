@@ -6,10 +6,15 @@
   <title>Terms & Conditions, Privacy Policy & Disclaimer | Pacific Counseling PLLC</title>
   <meta name="description" content="Terms and Conditions, Privacy Policy, and Disclaimer for Pacific Counseling PLLC, a licensed mental health counseling practice in New Hampshire." />
   <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://www.pacificcounselingpllc.com/terms.html" />
+  <meta name="theme-color" content="#0a3d5c" />
+
+  <link rel="icon" href="assets/icon.png" type="image/png" sizes="180x180" />
+  <link rel="apple-touch-icon" href="assets/icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Nunito:wght@300..700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 
   <style>
@@ -36,11 +41,8 @@
     }
     .terms-back:hover { color: var(--coral); }
 
-    /* Hero banner */
+    /* Hero banner — gradient comes from the shared .ocean-band class */
     .terms-hero {
-      background: linear-gradient(-45deg, var(--teal-deep), var(--teal-primary), #1a7ab5, var(--teal-deep));
-      background-size: 400% 400%;
-      animation: gradientFlow 22s ease infinite;
       padding: 4rem 0 3rem;
       text-align: center;
     }
@@ -52,10 +54,10 @@
     }
     .terms-hero-meta {
       font-size: 0.95rem;
-      color: rgba(255,255,255,0.72);
+      color: rgba(255,255,255,0.88);
       line-height: 1.7;
     }
-    .terms-hero-meta strong { color: rgba(255,255,255,0.9); }
+    .terms-hero-meta strong { color: var(--white); }
 
     /* Crisis banner */
     .crisis-banner {
@@ -68,7 +70,7 @@
       font-size: 0.95rem; font-weight: 600; margin: 0;
     }
     .crisis-banner a {
-      color: white; font-weight: 800; text-decoration: underline;
+      color: var(--white); font-weight: 700; text-decoration: underline;
     }
 
     /* Main content */
@@ -106,6 +108,8 @@
     .terms-section {
       padding: 2.2rem 0;
       border-bottom: 1px solid var(--border);
+      /* contents links jump here — clear the sticky header */
+      scroll-margin-top: calc(var(--nav-h) + 0.5rem);
     }
     .terms-section:last-child { border-bottom: none; }
 
@@ -117,7 +121,7 @@
     }
     .terms-section h2 .section-num {
       font-size: 0.85rem; font-weight: 700;
-      color: var(--coral);
+      color: var(--coral-text);
       background: var(--coral-pale);
       padding: 0.15rem 0.5rem;
       border-radius: 4px;
@@ -181,14 +185,15 @@
     .emergency-callout ul { margin: 0.5rem 0 0; }
     .emergency-callout ul li::before { background: var(--coral) !important; }
     .emergency-callout ul li { color: #8b2200 !important; font-weight: 600; }
-    .emergency-callout a { color: #c0392b; font-weight: 800; }
+    .emergency-callout a { color: #a3271a; font-weight: 700; }
 
     /* Footer on terms page */
     .terms-footer-note {
-      font-size: 0.82rem; color: rgba(255,255,255,0.38);
+      font-size: 0.82rem; color: rgba(255,255,255,0.62);
       margin-top: 0.8rem; line-height: 1.65;
     }
-    .terms-footer-note a { color: rgba(255,255,255,0.55); text-decoration: underline; }
+    .terms-footer-note a { color: rgba(255,255,255,0.82); text-decoration: underline; }
+    .terms-footer-note a:hover { color: var(--white); }
 
     @media (max-width: 640px) {
       .terms-main { padding: 2.5rem 0 4rem; }
@@ -203,7 +208,7 @@
   <header class="terms-nav">
     <div class="container">
       <a href="index.html" class="terms-nav-logo">
-        <img src="assets/logo-name-motto-horizontal.png" alt="Pacific Counseling PLLC" />
+        <img src="assets/logo-horizontal.png" alt="Pacific Counseling PLLC" width="760" height="129" />
       </a>
       <a href="index.html" class="terms-back">← Back to Home</a>
     </div>
@@ -220,7 +225,7 @@
   </div>
 
   <!-- Hero -->
-  <div class="terms-hero">
+  <div class="terms-hero ocean-band">
     <div class="container">
       <h1>Terms &amp; Conditions, Privacy Policy &amp; Disclaimer</h1>
       <p class="terms-hero-meta">
@@ -368,16 +373,21 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <img src="assets/logo-name-motto-horizontal.png"
+      <img src="assets/logo-horizontal-footer.png"
            alt="Pacific Counseling PLLC"
-           class="footer-logo" />
+           class="footer-logo"
+           width="760" height="129" loading="lazy" decoding="async" />
       <p class="footer-tag">Navigating Life, One Wave at a Time</p>
-      <p class="footer-copy">© <script>document.write(new Date().getFullYear())</script> Pacific Counseling PLLC · All rights reserved</p>
+      <p class="footer-copy">© <span id="year">2026</span> Pacific Counseling PLLC · All rights reserved</p>
       <p class="terms-footer-note">
         <a href="index.html">← Back to Home</a>
       </p>
     </div>
   </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 
 </body>
 </html>

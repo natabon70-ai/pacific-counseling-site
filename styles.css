@@ -7,19 +7,22 @@
   --teal-medium:  #2b9ec7;
   --teal-light:   #48bcc5;
   --teal-pale:    #e4f4f8;
+  --teal-text:    #126d77;  /* accessible teal for small text on pale backgrounds */
   --coral:        #e07050;
   --coral-light:  #e8906a;
   --coral-pale:   #fdf0eb;
+  --coral-text:   #a94a28;  /* accessible coral for small text on pale backgrounds */
   --cream:        #fef9f4;
   --white:        #ffffff;
   --text-dark:    #2d3748;
   --text-mid:     #4a5568;
-  --text-light:   #718096;
+  --text-light:   #64748b;
   --border:       rgba(27,107,168,0.15);
   --shadow:       0 4px 24px rgba(10,61,92,0.10);
   --shadow-lg:    0 10px 48px rgba(10,61,92,0.16);
   --radius:       18px;
   --radius-sm:    10px;
+  --nav-h:        72px;
 }
 
 /* ──────────────────────────────────────────
@@ -31,11 +34,44 @@ body {
   font-family: 'Nunito', sans-serif;
   color: var(--text-dark);
   background: var(--cream);
-  overflow-x: hidden;
+  /* `clip` rather than `hidden`: it suppresses sideways overflow without ever
+     making body a scroll container, which is what `hidden` risks doing to
+     position:sticky descendants (the terms page nav). */
+  overflow-x: clip;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a   { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: inherit; border: none; background: none; }
+
+/* Anchor targets clear the fixed/sticky headers. Index sections carry 5rem of
+   padding that already does this, so they only need a little breathing room. */
+[id] { scroll-margin-top: 1rem; }
+
+/* ──────────────────────────────────────────
+   A11Y UTILITIES
+────────────────────────────────────────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: fixed; top: 0.6rem; left: 50%;
+  transform: translate(-50%, -250%);
+  z-index: 2000;
+  background: var(--white); color: var(--teal-primary);
+  font-weight: 700; font-size: 0.9rem;
+  padding: 0.6rem 1.2rem; border-radius: 50px;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: translate(-50%, 0); }
+
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+.hero :focus-visible,
+.nav :focus-visible,
+.contact :focus-visible,
+.footer :focus-visible { outline-color: #ffd2c0; }
 
 /* ──────────────────────────────────────────
    TYPOGRAPHY
@@ -59,6 +95,8 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
   border-radius: 2px;
   margin-bottom: 1rem;
 }
+/* centred section headers centre their own rule — no inline styles needed */
+.text-center .title-bar { margin-inline: auto; }
 
 /* ──────────────────────────────────────────
    LAYOUT
@@ -70,6 +108,13 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
 }
 section { padding: 5rem 0; }
 .text-center { text-align: center; }
+
+/* Shared animated ocean band (contact section + terms hero) */
+.ocean-band {
+  background: linear-gradient(-45deg, var(--teal-deep), var(--teal-primary), #1a7ab5, var(--teal-deep));
+  background-size: 400% 400%;
+  animation: gradientFlow 22s ease infinite;
+}
 
 /* ──────────────────────────────────────────
    SCROLL REVEAL
@@ -91,6 +136,7 @@ section { padding: 5rem 0; }
   position: fixed; top: 0; left: 0; right: 0;
   z-index: 1000;
   display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem;
   padding: 1rem 1.5rem;
   transition: background 0.3s, box-shadow 0.3s, padding 0.3s;
 }
@@ -101,40 +147,53 @@ section { padding: 5rem 0; }
   padding: 0.55rem 1.5rem;
 }
 .nav-logo img {
-  height: 42px; object-fit: contain;
+  height: 42px; width: auto; object-fit: contain;
   transition: height 0.3s;
 }
 .nav.scrolled .nav-logo img { height: 36px; }
+.nav-logo .nav-mark { display: none; }
 
 .nav-links {
   display: flex; list-style: none;
   gap: 0.2rem; align-items: center;
 }
-.nav-links button {
-  color: rgba(255,255,255,0.9);
+.nav-links a {
+  display: inline-block;
+  color: rgba(255,255,255,0.92);
   font-size: 0.9rem; font-weight: 600;
   padding: 0.4rem 0.85rem;
   border-radius: 8px;
   letter-spacing: 0.02em;
+  white-space: nowrap;
   transition: background 0.2s, color 0.2s;
 }
-.nav.scrolled .nav-links button { color: var(--text-dark); }
-.nav-links button:hover { background: rgba(27,107,168,0.12); color: var(--teal-primary); }
-.nav-links .nav-cta {
-  background: var(--coral) !important;
-  color: var(--white) !important;
-  border-radius: 24px !important;
-  padding: 0.4rem 1.1rem !important;
+.nav.scrolled .nav-links a { color: var(--text-dark); }
+.nav-links a:hover { background: rgba(27,107,168,0.12); color: var(--teal-primary); }
+.nav-links .nav-cta,
+.nav.scrolled .nav-links .nav-cta {
+  background: var(--coral);
+  color: var(--white);
+  border-radius: 24px;
+  padding: 0.4rem 1.1rem;
 }
-.nav-links .nav-cta:hover { background: var(--coral-light) !important; }
+.nav-links .nav-cta:hover { background: var(--coral-light); color: var(--white); }
 
+/* Small screens: swap the wordmark for the emblem so every link still fits */
 @media (max-width: 600px) {
+  .nav { padding: 0.6rem 0.9rem; }
+  .nav.scrolled { padding: 0.5rem 0.9rem; }
   .nav-links { gap: 0.05rem; }
-  .nav-links button { font-size: 0.75rem; padding: 0.3rem 0.45rem; }
-  .nav-logo img { height: 32px; }
+  .nav-links a { font-size: 0.74rem; padding: 0.3rem 0.45rem; }
+  .nav-links .nav-cta,
+  .nav.scrolled .nav-links .nav-cta { padding: 0.3rem 0.7rem; }
+  .nav-logo .nav-wordmark { display: none; }
+  .nav-logo .nav-mark,
+  .nav.scrolled .nav-logo .nav-mark { display: block; height: 34px; }
 }
-@media (max-width: 420px) {
-  .nav-links li:not(:last-child) { display: none; }
+@media (max-width: 380px) {
+  .nav-links a { font-size: 0.68rem; padding: 0.28rem 0.32rem; }
+  .nav-logo .nav-mark,
+  .nav.scrolled .nav-logo .nav-mark { height: 28px; }
 }
 
 /* ──────────────────────────────────────────
@@ -143,6 +202,7 @@ section { padding: 5rem 0; }
 .hero {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
   background: linear-gradient(-45deg,
@@ -169,9 +229,18 @@ section { padding: 5rem 0; }
     radial-gradient(ellipse 50% 40% at 80% 85%, rgba(224,112,80,0.14) 0%, transparent 55%);
   pointer-events: none;
 }
+/* Soft scrim behind the copy: the gradient cycles through pale teal, and white
+   text needs a guaranteed dark ground underneath it at every phase. */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 74% 56% at 50% 46%,
+    rgba(7,44,67,0.55) 0%, rgba(7,44,67,0.30) 48%, transparent 74%);
+  pointer-events: none;
+}
 
 /* Floating leaf particles */
-.hero-particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .particle {
   position: absolute;
   bottom: -20px;
@@ -182,6 +251,7 @@ section { padding: 5rem 0; }
   background: var(--c, rgba(255,255,255,0.5));
   opacity: 0;
   animation: floatUp var(--dur, 12s) var(--del, 0s) ease-in-out infinite;
+  will-change: transform, opacity;
 }
 @keyframes floatUp {
   0%   { transform: translateY(0)      translateX(0)              rotate(0deg);   opacity: 0; }
@@ -191,16 +261,6 @@ section { padding: 5rem 0; }
 }
 
 /* Hero content */
-.hero-h1 {
-  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
-  color: rgba(255,255,255,0.97);
-  font-family: 'Playfair Display', serif;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  margin-bottom: 0.65rem;
-}
-
 .hero-content {
   position: relative; z-index: 2;
   text-align: center;
@@ -218,7 +278,7 @@ section { padding: 5rem 0; }
 .hero-logo-card img { height: 64px; width: auto; }
 .hero-tagline {
   font-size: clamp(1.1rem, 2.6vw, 1.4rem);
-  color: rgba(255,255,255,0.93);
+  color: rgba(255,255,255,0.97);
   font-weight: 300;
   letter-spacing: 0.015em;
   line-height: 1.65;
@@ -226,23 +286,30 @@ section { padding: 5rem 0; }
 }
 .hero-sub {
   font-size: 0.98rem;
-  color: rgba(255,255,255,0.65);
+  color: rgba(255,255,255,0.86);
   margin-bottom: 2.5rem;
   font-weight: 400;
 }
 .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .hero-logo-card { padding: 1.1rem 1.5rem; margin-bottom: 2rem; }
+  .hero-logo-card img { height: 46px; }
+  .hero-content { padding: 5rem 1.25rem 3rem; }
+}
 
 /* Scroll mouse */
 .scroll-mouse {
   position: absolute; bottom: 130px; left: 50%;
   transform: translateX(-50%);
   z-index: 2;
+  display: block;
   animation: mouseBounce 2.2s ease-in-out infinite;
   cursor: pointer;
 }
 .scroll-mouse span {
   display: block; width: 26px; height: 44px;
-  border: 2px solid rgba(255,255,255,0.55);
+  border: 2px solid rgba(255,255,255,0.7);
   border-radius: 13px; position: relative;
 }
 .scroll-mouse span::after {
@@ -255,16 +322,21 @@ section { padding: 5rem 0; }
 }
 @keyframes mouseBounce {
   0%, 100% { transform: translateX(-50%) translateY(0); }
-  50%       { transform: translateX(-50%) translateY(7px); }
+  50%      { transform: translateX(-50%) translateY(7px); }
 }
 @keyframes scrollDot {
   0%, 100% { top: 7px; opacity: 1; }
-  75%       { top: 26px; opacity: 0; }
+  75%      { top: 26px; opacity: 0; }
+}
+/* On short viewports the indicator collides with the copy — drop it */
+@media (max-height: 700px), (max-width: 600px) {
+  .scroll-mouse { display: none; }
 }
 
 /* Animated waves at bottom of hero */
 .hero-waves {
   position: absolute; bottom: 0; left: 0; width: 100%;
+  z-index: 2;
   overflow: hidden; line-height: 0;
 }
 .hero-waves svg { display: block; width: 100%; }
@@ -293,6 +365,7 @@ section { padding: 5rem 0; }
   cursor: pointer; border: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
+.btn-sm { font-size: 0.9rem; padding: 0.6rem 1.4rem; }
 .btn:hover { transform: translateY(-2px); }
 
 .btn-primary {
@@ -305,9 +378,9 @@ section { padding: 5rem 0; }
 .btn-ghost {
   background: transparent;
   color: var(--white);
-  border: 2px solid rgba(255,255,255,0.6);
+  border: 2px solid rgba(255,255,255,0.7);
 }
-.btn-ghost:hover { background: rgba(255,255,255,0.1); border-color: var(--white); }
+.btn-ghost:hover { background: rgba(255,255,255,0.14); border-color: var(--white); }
 
 .btn-teal {
   background: var(--teal-primary); color: var(--white);
@@ -328,6 +401,9 @@ section { padding: 5rem 0; }
   .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
   .about-photo-col { order: -1; }
 }
+/* The centred sections want a big gap under the subtitle; the About column,
+   which runs straight into body copy, does not. */
+.about .section-sub { margin-bottom: 1.5rem; }
 .about-text p {
   font-size: 1.05rem; line-height: 1.85;
   color: var(--text-mid); margin-bottom: 1.15rem;
@@ -394,6 +470,7 @@ section { padding: 5rem 0; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2.5rem;
+  align-items: start;
 }
 @media (max-width: 640px) { .spec-grid { grid-template-columns: 1fr; } }
 .spec-col h3 {
@@ -401,6 +478,7 @@ section { padding: 5rem 0; }
   margin-bottom: 1.1rem;
   font-family: 'Playfair Display', serif;
 }
+.spec-also { margin-top: 1.8rem; }
 .badges { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .badge {
   display: inline-block;
@@ -409,7 +487,6 @@ section { padding: 5rem 0; }
   letter-spacing: 0.01em;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.badge:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .badge-teal {
   background: rgba(27,107,168,0.09);
   color: var(--teal-primary);
@@ -417,12 +494,12 @@ section { padding: 5rem 0; }
 }
 .badge-coral {
   background: rgba(224,112,80,0.09);
-  color: #b85430;
+  color: var(--coral-text);
   border: 1px solid rgba(224,112,80,0.20);
 }
 .badge-green {
   background: rgba(72,188,197,0.11);
-  color: #1a8894;
+  color: var(--teal-text);
   border: 1px solid rgba(72,188,197,0.22);
 }
 .who-card {
@@ -430,7 +507,6 @@ section { padding: 5rem 0; }
   border-radius: var(--radius);
   padding: 1.8rem;
   box-shadow: var(--shadow);
-  margin-top: 2rem;
 }
 .who-card h3 {
   font-size: 1.1rem; color: var(--teal-primary);
@@ -448,8 +524,9 @@ section { padding: 5rem 0; }
 .approach { background: var(--white); }
 .approach-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1.2rem;
+  justify-content: center;
 }
 .approach-card {
   background: var(--cream);
@@ -459,8 +536,7 @@ section { padding: 5rem 0; }
   text-align: center;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.approach-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
-.approach-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.approach-icon { font-size: 2rem; margin-bottom: 0.75rem; line-height: 1; }
 .approach-card h4 {
   font-size: 0.93rem; color: var(--teal-primary);
   font-family: 'Nunito', sans-serif; font-weight: 700;
@@ -471,12 +547,19 @@ section { padding: 5rem 0; }
    FEES
 ────────────────────────────────────────── */
 .fees { background: var(--coral-pale); }
+/* Prices share the top row, the two info panels share the row beneath. Giving
+   the insurer list a full half-width keeps every plan name on one line. */
 .fees-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 1.6rem; align-items: start;
 }
-@media (max-width: 768px) { .fees-grid { grid-template-columns: 1fr; } }
+.info-cards { grid-column: 1 / -1; flex-direction: row; }
+.info-cards > * { flex: 1 1 0; }
+@media (max-width: 680px) {
+  .fees-grid { grid-template-columns: 1fr; }
+  .info-cards { flex-direction: column; }
+}
 
 .fee-card {
   background: var(--white);
@@ -486,8 +569,9 @@ section { padding: 5rem 0; }
   text-align: center;
   border-top: 5px solid var(--teal-primary);
 }
+/* The coral rule and coral CTA carry the emphasis; scaling the card up pushed
+   it off the two-column grid. */
 .fee-card.highlight { border-top-color: var(--coral); }
-@media (min-width: 769px) { .fee-card.highlight { transform: scale(1.04); } }
 
 .fee-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; color: var(--text-dark); }
 .fee-price {
@@ -514,7 +598,7 @@ section { padding: 5rem 0; }
 .info-card ul li {
   font-size: 0.94rem; color: var(--text-mid);
   padding: 0.28rem 0;
-  display: flex; align-items: center; gap: 0.55rem;
+  display: flex; align-items: baseline; gap: 0.55rem;
 }
 .info-card ul li::before {
   content: '';
@@ -532,14 +616,8 @@ section { padding: 5rem 0; }
 /* ──────────────────────────────────────────
    CONTACT
 ────────────────────────────────────────── */
-.contact {
-  background: linear-gradient(-45deg, var(--teal-deep), var(--teal-primary), #1a7ab5, var(--teal-deep));
-  background-size: 400% 400%;
-  animation: gradientFlow 22s ease infinite;
-}
 .contact .section-title { color: var(--white); }
-.contact .section-sub   { color: rgba(255,255,255,0.65); }
-.contact .title-bar     { margin: 0 auto 1rem; }
+.contact .section-sub   { color: rgba(255,255,255,0.86); }
 
 .contact-grid {
   display: grid;
@@ -555,7 +633,6 @@ section { padding: 5rem 0; }
   display: flex; align-items: center; gap: 1.1rem;
   transition: background 0.2s, transform 0.2s;
 }
-.contact-card:hover { background: rgba(255,255,255,0.18); transform: translateY(-4px); }
 .contact-icon {
   width: 50px; height: 50px;
   border-radius: 50%;
@@ -565,19 +642,20 @@ section { padding: 5rem 0; }
 }
 .contact-label {
   font-size: 0.78rem; font-weight: 600;
-  color: rgba(255,255,255,0.58);
+  color: rgba(255,255,255,0.88);
   text-transform: uppercase; letter-spacing: 0.08em;
   margin-bottom: 0.18rem;
 }
 .contact-value {
   font-size: 0.97rem; color: var(--white); font-weight: 600;
+  overflow-wrap: anywhere;
 }
-.contact-value a { color: inherit; }
-.contact-value a:hover { text-decoration: underline; }
+.contact-value a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.contact-value a:hover { text-decoration-thickness: 2px; }
 
 .contact-cta { text-align: center; margin-top: 3.5rem; }
 .contact-cta p {
-  color: rgba(255,255,255,0.82);
+  color: rgba(255,255,255,0.94);
   font-size: 1.08rem; margin-bottom: 1.5rem;
   line-height: 1.7;
 }
@@ -590,29 +668,55 @@ section { padding: 5rem 0; }
   padding: 2.8rem 0;
   text-align: center;
 }
-.footer-logo {
-  height: 48px; margin: 0 auto 1rem;
-  filter: drop-shadow(0 1px 4px rgba(255,255,255,0.5)) brightness(1.15);
-}
-.footer-tag  { font-size: 0.88rem; color: rgba(255,255,255,0.48); margin-bottom: 0.4rem; }
-.footer-copy { font-size: 0.80rem; color: rgba(255,255,255,0.30); }
+/* Uses the cream-wordmark variant — the standard logo's dark teal type was
+   all but invisible against the deep-teal footer. */
+.footer-logo { height: 48px; width: auto; margin: 0 auto 1rem; }
+.footer-tag  { font-size: 0.88rem; color: rgba(255,255,255,0.62); margin-bottom: 0.4rem; }
+.footer-copy { font-size: 0.80rem; color: rgba(255,255,255,0.55); }
 .footer-divider {
   width: 100%; height: 1px;
-  background: rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.14);
   margin: 1.4rem auto;
   max-width: 480px;
 }
 .footer-legal {
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.62);
   line-height: 1.7;
   max-width: 660px;
   margin: 0 auto;
 }
 .footer-legal a {
-  color: rgba(255,255,255,0.55);
+  color: rgba(255,255,255,0.82);
   text-decoration: underline;
   text-underline-offset: 2px;
   transition: color 0.2s;
 }
-.footer-legal a:hover { color: rgba(255,255,255,0.85); }
+.footer-legal a:hover { color: var(--white); }
+
+/* ──────────────────────────────────────────
+   HOVER-ONLY LIFT EFFECTS
+   Guarded so a tap on a touch device doesn't leave a card stuck mid-hover.
+────────────────────────────────────────── */
+@media (hover: hover) {
+  .badge:hover         { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .approach-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+  .contact-card:hover  { background: rgba(255,255,255,0.18); transform: translateY(-4px); }
+}
+
+/* ──────────────────────────────────────────
+   REDUCED MOTION
+   Everything decorative stops; nothing is left mid-transition or invisible.
+────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .hero, .ocean-band { background-position: 50% 50%; }
+  .hero-particles, .scroll-mouse { display: none; }
+  .reveal { opacity: 1; transform: none; }
+}
